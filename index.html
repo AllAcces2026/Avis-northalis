@@ -1,0 +1,1072 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+    <title>Satisfaction Clients - Firebase</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, 'Segoe UI', 'Roboto', sans-serif;
+        }
+        body {
+            background: #f1f5f9;
+            padding: 24px 20px;
+            color: #0f172a;
+            position: relative;
+        }
+        .container {
+            max-width: 1300px;
+            margin: 0 auto;
+        }
+        h1 {
+            font-size: 1.8rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            margin-bottom: 24px;
+        }
+        .badge {
+            background: #2c3e66;
+            color: white;
+            padding: 6px 14px;
+            border-radius: 40px;
+            font-size: 0.8rem;
+        }
+        .card {
+            background: white;
+            border-radius: 28px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            padding: 24px;
+            margin-bottom: 32px;
+        }
+        .form-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+        .field {
+            flex: 1 1 180px;
+        }
+        .field label {
+            font-weight: 600;
+            font-size: 0.8rem;
+            color: #334155;
+            display: block;
+            margin-bottom: 6px;
+        }
+        input, select, textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            background: white;
+        }
+        textarea {
+            resize: vertical;
+        }
+        button {
+            border: none;
+            padding: 10px 22px;
+            border-radius: 40px;
+            font-weight: 600;
+            background: #eef2ff;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        button.primary {
+            background: #1e4a6b;
+            color: white;
+        }
+        button.primary:hover {
+            background: #0f3a54;
+        }
+        button.danger {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+        button.success {
+            background: #dcfce7;
+            color: #15803d;
+        }
+        .filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-bottom: 24px;
+            align-items: flex-end;
+        }
+        .filter-group {
+            flex: 1 1 200px;
+        }
+        .filter-date-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+        }
+        .filter-date-group .field {
+            flex: 0 0 auto;
+        }
+        .filter-date-group .field input {
+            width: 150px;
+        }
+        .date-shortcuts {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        .date-shortcuts button {
+            padding: 6px 14px;
+            font-size: 0.8rem;
+            background: #e2e8f0;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            text-align: left;
+            padding: 14px 8px;
+            border-bottom: 1px solid #e2e8f0;
+            vertical-align: middle;
+        }
+        th {
+            background: #f8fafc;
+            font-weight: 600;
+            color: #1e4a6b;
+        }
+        .action-icons {
+            display: flex;
+            gap: 10px;
+        }
+        .edit-btn, .delete-btn {
+            background: none;
+            padding: 4px 12px;
+            border-radius: 30px;
+            font-size: 0.75rem;
+        }
+        .edit-btn { background: #e0f2fe; color: #0369a1; }
+        .delete-btn { background: #ffe4e4; color: #b91c1c; }
+        .empty-row td {
+            text-align: center;
+            padding: 32px;
+            color: #6c757d;
+        }
+        .source-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 50px;
+            font-size: 0.7rem;
+            font-weight: bold;
+            background: #e2e8f0;
+        }
+        .source-mail { background: #dbeafe; color: #1e40af; }
+        .source-google { background: #dcfce7; color: #15803d; }
+        .source-trustpilot { background: #fef9c3; color: #854d0e; }
+        .summary {
+            background: #eef2ff;
+            border-radius: 20px;
+            padding: 12px 20px;
+            margin-bottom: 20px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            justify-content: space-between;
+        }
+        .pivot-table {
+            margin-top: 30px;
+            border-top: 2px solid #e2e8f0;
+            padding-top: 20px;
+        }
+        .pivot-table h3 {
+            margin-bottom: 12px;
+        }
+        .pivot-table table {
+            width: auto;
+            min-width: 300px;
+        }
+        .pivot-table th, .pivot-table td {
+            padding: 8px 16px;
+            text-align: center;
+            border: 1px solid #cbd5e1;
+        }
+        .pivot-table th {
+            background: #e2e8f0;
+        }
+        .export-pivot-btn {
+            margin-top: 10px;
+            background: #e9f5e9;
+        }
+        .advisor-mgmt {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-bottom: 16px;
+            align-items: flex-end;
+        }
+        .advisor-mgmt .field {
+            flex: 1 1 200px;
+        }
+        .advisor-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px 16px;
+            margin-top: 12px;
+        }
+        .advisor-tag {
+            background: #eef2ff;
+            padding: 6px 14px;
+            border-radius: 30px;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .advisor-tag .remove-advisor {
+            background: none;
+            color: #b91c1c;
+            padding: 0 4px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 1.1rem;
+        }
+        .advisor-tag .edit-advisor {
+            background: none;
+            color: #0369a1;
+            padding: 0 4px;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+
+        /* Notification */
+        #notification {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: #22c55e;
+            color: white;
+            padding: 16px 28px;
+            border-radius: 50px;
+            font-weight: 600;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+            transform: translateY(100px);
+            opacity: 0;
+            transition: transform 0.4s ease, opacity 0.4s ease;
+            z-index: 999;
+        }
+        #notification.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        @media (max-width: 700px) {
+            .form-grid { flex-direction: column; }
+            th, td { font-size: 0.8rem; }
+            .advisor-mgmt { flex-direction: column; }
+            .filter-date-group .field input { width: 100%; }
+            #notification { bottom: 20px; right: 20px; left: 20px; text-align: center; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>
+        📊 Satisfaction Client
+        <span class="badge">Firebase · Mail · Google · Trustpilot</span>
+    </h1>
+
+    <!-- Formulaire d'ajout / modification -->
+    <div class="card">
+        <h3 style="margin-bottom: 16px;">✍️ Nouveau retour client</h3>
+        <div class="form-grid">
+            <div class="field">
+                <label>📅 Date</label>
+                <input type="date" id="feedbackDate" />
+            </div>
+            <div class="field">
+                <label>👤 Conseiller</label>
+                <select id="advisorSelect">
+                    <!-- Rempli par JS -->
+                </select>
+            </div>
+            <div class="field">
+                <label>🌐 Source</label>
+                <select id="sourceSelect">
+                    <option value="mail">📧 Mail</option>
+                    <option value="google">⭐ Google Avis</option>
+                    <option value="trustpilot">🔵 Trustpilot</option>
+                </select>
+            </div>
+            <div class="field" style="flex:2;">
+                <label>💬 Commentaire / retour client</label>
+                <textarea id="feedbackComment" rows="2" placeholder="Ce que le client a dit..."></textarea>
+            </div>
+        </div>
+        <div style="display: flex; gap: 12px; justify-content: flex-end;">
+            <button id="cancelEditBtn" style="display: none;">Annuler</button>
+            <button id="submitFeedbackBtn" class="primary">➕ Enregistrer le retour</button>
+            <button id="resetBtn">🔄 Réinitialiser</button>
+        </div>
+    </div>
+
+    <!-- Filtres et résumé -->
+    <div class="card">
+        <div class="filters">
+            <div class="filter-group">
+                <label>🔍 Filtrer par conseiller</label>
+                <select id="filterAdvisor">
+                    <option value="all">Tous les conseillers</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>📌 Filtrer par source</label>
+                <select id="filterSource">
+                    <option value="all">Toutes les sources</option>
+                    <option value="mail">Mail</option>
+                    <option value="google">Google Avis</option>
+                    <option value="trustpilot">Trustpilot</option>
+                </select>
+            </div>
+            <div class="filter-group" style="flex: 2 1 400px;">
+                <label>📅 Période</label>
+                <div class="filter-date-group">
+                    <div class="field" style="flex:0 0 auto;">
+                        <input type="date" id="filterDateStart" />
+                    </div>
+                    <span>→</span>
+                    <div class="field" style="flex:0 0 auto;">
+                        <input type="date" id="filterDateEnd" />
+                    </div>
+                    <div class="date-shortcuts">
+                        <button id="todayBtn">Aujourd'hui</button>
+                        <button id="weekBtn">Cette semaine</button>
+                        <button id="monthBtn">Ce mois-ci</button>
+                        <button id="clearDateBtn">Tout</button>
+                    </div>
+                </div>
+            </div>
+            <div class="filter-group" style="flex: 0 0 auto;">
+                <button id="exportCsvBtn" style="background:#e9f5e9;">📎 Exporter CSV (brut)</button>
+                <button id="clearAllBtn" class="danger" style="margin-left: 8px;">🗑️ Effacer tout</button>
+            </div>
+        </div>
+        <div class="summary" id="summaryStats">
+            <span>📊 Chargement...</span>
+        </div>
+        <div style="overflow-x: auto;">
+            <table id="feedbacksTable">
+                <thead>
+                    <tr><th>Date</th><th>Conseiller</th><th>Source</th><th>Commentaire</th><th>Actions</th></tr>
+                </thead>
+                <tbody id="tableBody">
+                    <tr class="empty-row"><td colspan="5">Chargement des avis...</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Tableau croisé dynamique (Pivot) -->
+        <div class="pivot-table" id="pivotContainer">
+            <h3>📊 Tableau croisé dynamique - Nombre d'avis par conseiller et source</h3>
+            <div id="pivotTableWrapper"><p>Chargement...</p></div>
+            <button id="exportPivotBtn" class="export-pivot-btn">📎 Exporter le tableau croisé (CSV)</button>
+        </div>
+    </div>
+
+    <!-- Gestion des conseillers (déplacé tout en bas) -->
+    <div class="card" id="advisorManagementCard">
+        <h3 style="margin-bottom: 16px;">👥 Gestion des conseillers</h3>
+        <div class="advisor-mgmt">
+            <div class="field">
+                <label>✏️ Nom du conseiller</label>
+                <input type="text" id="advisorNameInput" placeholder="Ex: Jean Dupont" autocomplete="off" />
+            </div>
+            <div class="field" style="flex: 0 0 auto;">
+                <button id="addAdvisorBtn" class="success">➕ Ajouter / Modifier</button>
+                <button id="cancelAdvisorEditBtn" style="display: none; margin-left: 8px;">Annuler</button>
+            </div>
+        </div>
+        <div id="advisorListContainer" class="advisor-list">
+            <!-- Les tags conseillers seront affichés ici -->
+        </div>
+        <p style="font-size:0.8rem; color:#6c757d; margin-top: 8px;">⚠️ La suppression d'un conseiller ne supprime pas les avis existants, mais il ne sera plus proposé pour de nouveaux avis.</p>
+    </div>
+
+    <footer style="text-align: center; font-size:0.75rem; margin-top: 10px;">🔥 Données synchronisées avec Firebase Firestore</footer>
+</div>
+
+<!-- Notification -->
+<div id="notification">✅ Enregistré !</div>
+
+<!-- Firebase SDK (modulaire) -->
+<script type="importmap">
+    {
+        "imports": {
+            "firebase/app": "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js",
+            "firebase/firestore": "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"
+        }
+    }
+</script>
+
+<script type="module">
+    // ==================== VOTRE CONFIGURATION FIREBASE ====================
+    const firebaseConfig = {
+        apiKey: "AIzaSyB9tnPJ7x2Vd2JyEpAkHbHWV0W8-T1wEfo",
+        authDomain: "avis-northalis.firebaseapp.com",
+        projectId: "avis-northalis",
+        storageBucket: "avis-northalis.firebasestorage.app",
+        messagingSenderId: "916369551319",
+        appId: "1:916369551319:web:4589ad1e9fd5ad93ea2592"
+    };
+
+    // ==================== INITIALISATION ====================
+    import { initializeApp } from 'firebase/app';
+    import {
+        getFirestore,
+        collection, doc, getDoc, setDoc, updateDoc, deleteDoc, addDoc,
+        onSnapshot, query, orderBy, writeBatch, getDocs
+    } from 'firebase/firestore';
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    const CONFIG_COLLECTION = 'config';
+    const CONFIG_DOC_ID = 'appConfig';
+    const FEEDBACKS_COLLECTION = 'feedbacks';
+
+    // ==================== ÉTAT LOCAL ====================
+    let advisors = [];
+    let feedbacks = [];
+    let editingId = null; // ID Firestore du feedback en cours d'édition
+
+    // Références DOM
+    const dateInput = document.getElementById('feedbackDate');
+    const advisorSelect = document.getElementById('advisorSelect');
+    const sourceSelect = document.getElementById('sourceSelect');
+    const commentTextarea = document.getElementById('feedbackComment');
+    const submitBtn = document.getElementById('submitFeedbackBtn');
+    const cancelEditBtn = document.getElementById('cancelEditBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const filterAdvisorSelect = document.getElementById('filterAdvisor');
+    const filterSourceSelect = document.getElementById('filterSource');
+    const filterDateStart = document.getElementById('filterDateStart');
+    const filterDateEnd = document.getElementById('filterDateEnd');
+    const exportBtn = document.getElementById('exportCsvBtn');
+    const clearAllBtn = document.getElementById('clearAllBtn');
+    const tableBody = document.getElementById('tableBody');
+    const summaryStatsDiv = document.getElementById('summaryStats');
+    const pivotWrapper = document.getElementById('pivotTableWrapper');
+    const exportPivotBtn = document.getElementById('exportPivotBtn');
+    const advisorNameInput = document.getElementById('advisorNameInput');
+    const addAdvisorBtn = document.getElementById('addAdvisorBtn');
+    const cancelAdvisorEditBtn = document.getElementById('cancelAdvisorEditBtn');
+    const advisorListContainer = document.getElementById('advisorListContainer');
+    const notification = document.getElementById('notification');
+
+    let editingAdvisorIndex = null; // index dans le tableau local (pour modification)
+    let notificationTimer = null;
+
+    // ==================== FONCTIONS UTILITAIRES ====================
+    function getTodayDate() {
+        return new Date().toISOString().slice(0, 10);
+    }
+
+    function escapeHtml(str) {
+        if (!str) return '';
+        return str.replace(/[&<>]/g, m => m === '&' ? '&amp;' : m === '<' ? '&lt;' : '&gt;');
+    }
+
+    // ==================== NOTIFICATION ====================
+    function showNotification(message = '✅ Enregistré !') {
+        notification.textContent = message;
+        notification.classList.add('show');
+        if (notificationTimer) clearTimeout(notificationTimer);
+        notificationTimer = setTimeout(() => {
+            notification.classList.remove('show');
+        }, 2000);
+    }
+
+    // ==================== GESTION DES CONSEILLERS (Firestore) ====================
+    async function loadAdvisorsFromFirestore() {
+        try {
+            const docRef = doc(db, CONFIG_COLLECTION, CONFIG_DOC_ID);
+            const docSnap = await getDoc(docRef);
+            if (docSnap.exists()) {
+                const data = docSnap.data();
+                advisors = data.advisors || [];
+            } else {
+                advisors = [
+                    'Sonia Mansour',
+                    'Mohamed Ali',
+                    'Fatma Zribi',
+                    'Karim Ben Amor',
+                    'Nadia Chebbi',
+                    'Hichem Jlassi'
+                ];
+                await setDoc(docRef, { advisors });
+            }
+            refreshAllAdvisorSelects();
+            renderAdvisorTags();
+        } catch (error) {
+            console.error("Erreur chargement conseillers :", error);
+            alert("Impossible de charger la liste des conseillers. Vérifiez votre connexion Firebase.");
+        }
+    }
+
+    async function saveAdvisorsToFirestore() {
+        try {
+            const docRef = doc(db, CONFIG_COLLECTION, CONFIG_DOC_ID);
+            await setDoc(docRef, { advisors }, { merge: true });
+            refreshAllAdvisorSelects();
+            renderAdvisorTags();
+        } catch (error) {
+            console.error("Erreur sauvegarde conseillers :", error);
+            alert("Impossible de sauvegarder la liste des conseillers.");
+        }
+    }
+
+    // ==================== GESTION DES AVIS (Firestore) ====================
+    function subscribeFeedbacks() {
+        const q = query(collection(db, FEEDBACKS_COLLECTION), orderBy('date', 'desc'));
+        return onSnapshot(q, (snapshot) => {
+            feedbacks = [];
+            snapshot.forEach(doc => {
+                const data = doc.data();
+                feedbacks.push({
+                    id: doc.id,
+                    ...data
+                });
+            });
+            renderTable();
+            updateStats();
+            renderPivotTable();
+        }, (error) => {
+            console.error("Erreur snapshot feedbacks :", error);
+            tableBody.innerHTML = `<tr class="empty-row"><td colspan="5">Erreur de chargement des avis.</td></tr>`;
+        });
+    }
+
+    async function addFeedback(feedback) {
+        try {
+            await addDoc(collection(db, FEEDBACKS_COLLECTION), feedback);
+        } catch (error) {
+            console.error("Erreur ajout feedback :", error);
+            alert("Impossible d'ajouter l'avis.");
+        }
+    }
+
+    async function updateFeedback(id, data) {
+        try {
+            const ref = doc(db, FEEDBACKS_COLLECTION, id);
+            await updateDoc(ref, data);
+        } catch (error) {
+            console.error("Erreur mise à jour :", error);
+            alert("Impossible de mettre à jour l'avis.");
+        }
+    }
+
+    async function deleteFeedbackFromFirestore(id) {
+        try {
+            const ref = doc(db, FEEDBACKS_COLLECTION, id);
+            await deleteDoc(ref);
+        } catch (error) {
+            console.error("Erreur suppression :", error);
+            alert("Impossible de supprimer l'avis.");
+        }
+    }
+
+    async function deleteAllFeedbacks() {
+        try {
+            const querySnapshot = await getDocs(collection(db, FEEDBACKS_COLLECTION));
+            const batch = writeBatch(db);
+            querySnapshot.forEach(doc => {
+                batch.delete(doc.ref);
+            });
+            await batch.commit();
+        } catch (error) {
+            console.error("Erreur suppression tous :", error);
+            alert("Impossible de supprimer tous les avis.");
+        }
+    }
+
+    // ==================== RENDU INTERFACE ====================
+    function refreshAllAdvisorSelects() {
+        const selects = [advisorSelect, filterAdvisorSelect];
+        selects.forEach(sel => {
+            const currentVal = sel.value;
+            const isFilter = (sel === filterAdvisorSelect);
+            sel.innerHTML = '';
+            if (isFilter) {
+                const allOpt = document.createElement('option');
+                allOpt.value = 'all';
+                allOpt.textContent = 'Tous les conseillers';
+                sel.appendChild(allOpt);
+            }
+            advisors.forEach(name => {
+                const opt = document.createElement('option');
+                opt.value = name;
+                opt.textContent = name;
+                sel.appendChild(opt);
+            });
+            if (currentVal && advisors.includes(currentVal)) {
+                sel.value = currentVal;
+            } else if (!isFilter && advisors.length) {
+                sel.value = advisors[0];
+            } else if (isFilter) {
+                sel.value = 'all';
+            }
+        });
+    }
+
+    function renderAdvisorTags() {
+        if (advisors.length === 0) {
+            advisorListContainer.innerHTML = '<span style="color:#6c757d;">Aucun conseiller. Ajoutez-en un !</span>';
+            return;
+        }
+        let html = '';
+        advisors.forEach((name, index) => {
+            html += `
+                <div class="advisor-tag">
+                    <span>${escapeHtml(name)}</span>
+                    <span class="edit-advisor" data-index="${index}">✏️</span>
+                    <span class="remove-advisor" data-index="${index}">✕</span>
+                </div>
+            `;
+        });
+        advisorListContainer.innerHTML = html;
+        document.querySelectorAll('.edit-advisor').forEach(el => {
+            el.addEventListener('click', () => {
+                const idx = parseInt(el.dataset.index, 10);
+                startEditAdvisor(idx);
+            });
+        });
+        document.querySelectorAll('.remove-advisor').forEach(el => {
+            el.addEventListener('click', () => {
+                const idx = parseInt(el.dataset.index, 10);
+                deleteAdvisor(idx);
+            });
+        });
+    }
+
+    function getFilteredFeedbacks() {
+        const filterAdvisor = filterAdvisorSelect.value;
+        const filterSource = filterSourceSelect.value;
+        const start = filterDateStart.value;
+        const end = filterDateEnd.value;
+
+        let filtered = [...feedbacks];
+        if (filterAdvisor !== 'all') {
+            filtered = filtered.filter(f => f.advisor === filterAdvisor);
+        }
+        if (filterSource !== 'all') {
+            filtered = filtered.filter(f => f.source === filterSource);
+        }
+        if (start && end) {
+            filtered = filtered.filter(f => f.date >= start && f.date <= end);
+        } else if (start) {
+            filtered = filtered.filter(f => f.date >= start);
+        } else if (end) {
+            filtered = filtered.filter(f => f.date <= end);
+        }
+        return filtered;
+    }
+
+    function renderTable() {
+        const filtered = getFilteredFeedbacks();
+        if (filtered.length === 0) {
+            tableBody.innerHTML = `<tr class="empty-row"><td colspan="5">Aucun retour correspondant.</td></tr>`;
+            return;
+        }
+        let html = '';
+        for (let fb of filtered) {
+            let sourceClass = '', sourceLabel = '';
+            if (fb.source === 'mail') { sourceClass = 'source-mail'; sourceLabel = '📧 Mail'; }
+            else if (fb.source === 'google') { sourceClass = 'source-google'; sourceLabel = '⭐ Google'; }
+            else { sourceClass = 'source-trustpilot'; sourceLabel = '🔵 Trustpilot'; }
+            html += `
+                <tr>
+                    <td>${escapeHtml(fb.date)}</td>
+                    <td><strong>${escapeHtml(fb.advisor)}</strong></td>
+                    <td><span class="source-badge ${sourceClass}">${sourceLabel}</span></td>
+                    <td style="max-width:250px; word-break:break-word;">${escapeHtml(fb.comment || '—')}</td>
+                    <td class="action-icons">
+                        <button class="edit-btn" data-id="${fb.id}">✏️ Modifier</button>
+                        <button class="delete-btn" data-id="${fb.id}">🗑️ Suppr</button>
+                    </td>
+                </tr>
+            `;
+        }
+        tableBody.innerHTML = html;
+        document.querySelectorAll('.edit-btn').forEach(btn => {
+            btn.addEventListener('click', () => editFeedback(btn.dataset.id));
+        });
+        document.querySelectorAll('.delete-btn').forEach(btn => {
+            btn.addEventListener('click', () => deleteFeedback(btn.dataset.id));
+        });
+    }
+
+    function updateStats() {
+        const filtered = getFilteredFeedbacks();
+        const total = filtered.length;
+        if (total === 0) {
+            summaryStatsDiv.innerHTML = `<span>📊 Aucun retour dans la sélection</span>`;
+            return;
+        }
+        const bySource = {
+            mail: filtered.filter(f => f.source === 'mail').length,
+            google: filtered.filter(f => f.source === 'google').length,
+            trustpilot: filtered.filter(f => f.source === 'trustpilot').length
+        };
+        summaryStatsDiv.innerHTML = `
+            <span>📈 Total retours : <strong>${total}</strong></span>
+            <span>📧 Mail : ${bySource.mail}</span>
+            <span>⭐ Google : ${bySource.google}</span>
+            <span>🔵 Trustpilot : ${bySource.trustpilot}</span>
+        `;
+    }
+
+    function renderPivotTable() {
+        const filtered = getFilteredFeedbacks();
+        if (filtered.length === 0) {
+            pivotWrapper.innerHTML = '<p>Aucune donnée pour le tableau croisé (filtres actifs).</p>';
+            return;
+        }
+        const sources = ['mail', 'google', 'trustpilot'];
+        const sourceLabels = { mail: '📧 Mail', google: '⭐ Google', trustpilot: '🔵 Trustpilot' };
+        const pivot = {};
+        filtered.forEach(fb => {
+            if (!pivot[fb.advisor]) {
+                pivot[fb.advisor] = { mail: 0, google: 0, trustpilot: 0 };
+            }
+            if (pivot[fb.advisor][fb.source] !== undefined) {
+                pivot[fb.advisor][fb.source]++;
+            }
+        });
+        const totalBySource = { mail: 0, google: 0, trustpilot: 0 };
+        const advisorNames = Object.keys(pivot).sort();
+        let html = '<table><thead><tr><th>Conseiller</th>';
+        sources.forEach(src => {
+            html += `<th>${sourceLabels[src]}</th>`;
+        });
+        html += '<th>Total</th></tr></thead><tbody>';
+        let grandTotal = 0;
+        advisorNames.forEach(name => {
+            const row = pivot[name];
+            let totalRow = 0;
+            html += `<tr><td><strong>${escapeHtml(name)}</strong></td>`;
+            sources.forEach(src => {
+                const count = row[src] || 0;
+                html += `<td>${count}</td>`;
+                totalRow += count;
+                totalBySource[src] += count;
+            });
+            html += `<td><strong>${totalRow}</strong></td></tr>`;
+            grandTotal += totalRow;
+        });
+        html += `<tr style="background:#eef2ff; font-weight:bold;"><td>Total</td>`;
+        sources.forEach(src => {
+            html += `<td>${totalBySource[src]}</td>`;
+        });
+        html += `<td>${grandTotal}</td></tr>`;
+        html += '</tbody></table>';
+        pivotWrapper.innerHTML = html;
+    }
+
+    // ==================== CRUD AVIS ====================
+    // Nouvelle fonction : réinitialiser seulement le commentaire et le mode édition, mais garder date et conseiller
+    function resetFormKeepDateAdvisor() {
+        commentTextarea.value = '';
+        editingId = null;
+        submitBtn.innerHTML = "➕ Enregistrer le retour";
+        cancelEditBtn.style.display = "none";
+        // On ne touche pas à dateInput ni advisorSelect
+    }
+
+    // Réinitialisation complète (bouton "Réinitialiser")
+    function resetFormFull() {
+        dateInput.value = getTodayDate();
+        if (advisors.length) advisorSelect.value = advisors[0];
+        sourceSelect.value = 'mail';
+        commentTextarea.value = '';
+        editingId = null;
+        submitBtn.innerHTML = "➕ Enregistrer le retour";
+        cancelEditBtn.style.display = "none";
+    }
+
+    function fillFormForEdit(feedback) {
+        dateInput.value = feedback.date;
+        advisorSelect.value = feedback.advisor;
+        sourceSelect.value = feedback.source;
+        commentTextarea.value = feedback.comment || '';
+        editingId = feedback.id;
+        submitBtn.innerHTML = "✏️ Mettre à jour";
+        cancelEditBtn.style.display = "inline-block";
+    }
+
+    async function handleSaveFeedback() {
+        const advisor = advisorSelect.value;
+        if (!advisor) {
+            alert("Veuillez sélectionner un conseiller.");
+            advisorSelect.focus();
+            return;
+        }
+        const date = dateInput.value || getTodayDate();
+        const source = sourceSelect.value;
+        const comment = commentTextarea.value.trim();
+
+        const data = { date, advisor, source, comment, updatedAt: new Date().toISOString() };
+
+        if (editingId) {
+            await updateFeedback(editingId, data);
+            showNotification('✅ Modifié !');
+        } else {
+            await addFeedback({ ...data, createdAt: new Date().toISOString() });
+            showNotification('✅ Enregistré !');
+        }
+        // Réinitialiser seulement le commentaire et l'état d'édition, garder date et conseiller
+        resetFormKeepDateAdvisor();
+    }
+
+    async function deleteFeedback(id) {
+        if (confirm("Supprimer ce retour client ?")) {
+            await deleteFeedbackFromFirestore(id);
+            if (editingId === id) resetFormKeepDateAdvisor();
+            showNotification('🗑️ Supprimé');
+        }
+    }
+
+    function editFeedback(id) {
+        const fb = feedbacks.find(f => f.id === id);
+        if (fb) fillFormForEdit(fb);
+    }
+
+    // ==================== CRUD CONSEILLERS ====================
+    function startEditAdvisor(index) {
+        editingAdvisorIndex = index;
+        advisorNameInput.value = advisors[index];
+        addAdvisorBtn.textContent = '✏️ Modifier';
+        cancelAdvisorEditBtn.style.display = 'inline-block';
+        advisorNameInput.focus();
+    }
+
+    function cancelEditAdvisor() {
+        editingAdvisorIndex = null;
+        advisorNameInput.value = '';
+        addAdvisorBtn.textContent = '➕ Ajouter / Modifier';
+        cancelAdvisorEditBtn.style.display = 'none';
+    }
+
+    async function handleSaveAdvisor() {
+        const name = advisorNameInput.value.trim();
+        if (!name) {
+            alert('Veuillez saisir un nom de conseiller.');
+            return;
+        }
+        if (editingAdvisorIndex !== null) {
+            const oldName = advisors[editingAdvisorIndex];
+            if (oldName !== name) {
+                if (advisors.some((a, i) => i !== editingAdvisorIndex && a === name)) {
+                    alert('Ce nom existe déjà dans la liste.');
+                    return;
+                }
+                // Mise à jour du nom dans tous les feedbacks
+                try {
+                    const batch = writeBatch(db);
+                    const q = collection(db, FEEDBACKS_COLLECTION);
+                    const snapshot = await getDocs(q);
+                    snapshot.forEach(doc => {
+                        const data = doc.data();
+                        if (data.advisor === oldName) {
+                            batch.update(doc.ref, { advisor: name });
+                        }
+                    });
+                    await batch.commit();
+                } catch (e) {
+                    console.error("Erreur mise à jour des avis :", e);
+                }
+                advisors[editingAdvisorIndex] = name;
+                await saveAdvisorsToFirestore();
+                showNotification('✅ Conseiller modifié');
+            }
+            cancelEditAdvisor();
+        } else {
+            if (advisors.includes(name)) {
+                alert('Ce conseiller existe déjà.');
+                return;
+            }
+            advisors.push(name);
+            await saveAdvisorsToFirestore();
+            advisorNameInput.value = '';
+            showNotification('✅ Conseiller ajouté');
+        }
+    }
+
+    async function deleteAdvisor(index) {
+        const name = advisors[index];
+        if (!confirm(`Supprimer le conseiller "${name}" ? Cela ne supprimera pas les avis existants.`)) return;
+        advisors.splice(index, 1);
+        await saveAdvisorsToFirestore();
+        if (editingAdvisorIndex === index) cancelEditAdvisor();
+        else if (editingAdvisorIndex !== null && editingAdvisorIndex > index) {
+            editingAdvisorIndex--;
+        }
+        showNotification('🗑️ Conseiller supprimé');
+    }
+
+    // ==================== EXPORTS CSV ====================
+    function exportToCSV() {
+        const filtered = getFilteredFeedbacks();
+        if (filtered.length === 0) { alert("Aucune donnée à exporter (filtres actifs)."); return; }
+        const headers = ['ID', 'Date', 'Conseiller', 'Source', 'Commentaire'];
+        const rows = filtered.map(f => [
+            f.id, f.date, f.advisor, f.source, `"${(f.comment || '').replace(/"/g, '""')}"`
+        ]);
+        const csvContent = [headers, ...rows].map(row => row.join(';')).join('\n');
+        const blob = new Blob(["\uFEFF" + csvContent], { type: 'text/csv;charset=utf-8;' });
+        const link = document.createElement('a');
+        const url = URL.createObjectURL(blob);
+        link.href = url;
+        link.setAttribute('download', 'satisfaction_clients.csv');
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+    }
+
+    function exportPivotCSV() {
+        const filtered = getFilteredFeedbacks();
+        if (filtered.length === 0) {
+            alert("Aucune donnée à exporter (filtres actifs).");
+            return;
+        }
+        const sources = ['mail', 'google', 'trustpilot'];
+        const sourceLabels = { mail: 'Mail', google: 'Google', trustpilot: 'Trustpilot' };
+        const pivot = {};
+        filtered.forEach(fb => {
+            if (!pivot[fb.advisor]) {
+                pivot[fb.advisor] = { mail: 0, google: 0, trustpilot: 0 };
+            }
+            if (pivot[fb.advisor][fb.source] !== undefined) {
+                pivot[fb.advisor][fb.source]++;
+            }
+        });
+        const advisorNames = Object.keys(pivot).sort();
+        let csv = 'Conseiller;' + sources.map(s => sourceLabels[s]).join(';') + ';Total\n';
+        let totalBySource = { mail: 0, google: 0, trustpilot: 0 };
+        let grandTotal = 0;
+        advisorNames.forEach(name => {
+            const row = pivot[name];
+            let totalRow = 0;
+            let line = `"${name}";`;
+            sources.forEach(src => {
+                const count = row[src] || 0;
+                line += `${count};`;
+                totalRow += count;
+                totalBySource[src] += count;
+            });
+            line += `${totalRow}`;
+            csv += line + '\n';
+            grandTotal += totalRow;
+        });
+        let totalLine = 'Total;';
+        sources.forEach(src => {
+            totalLine += `${totalBySource[src]};`;
+        });
+        totalLine += grandTotal;
+        csv += totalLine;
+        const blob = new Blob(["\uFEFF" + csv], { type: 'text/csv;charset=utf-8;' });
+        const link = document.createElement('a');
+        const url = URL.createObjectURL(blob);
+        link.href = url;
+        link.setAttribute('download', 'pivot_satisfaction.csv');
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+    }
+
+    // ==================== CLEAR ALL ====================
+    async function clearAllFeedbacks() {
+        if (feedbacks.length === 0) return;
+        if (confirm("⚠️ Supprimer TOUS les retours clients ? Définitif.")) {
+            await deleteAllFeedbacks();
+            resetFormFull();
+            showNotification('🗑️ Tous supprimés');
+        }
+    }
+
+    // ==================== RACCOURCIS DATE ====================
+    function setDateRange(start, end) {
+        filterDateStart.value = start;
+        filterDateEnd.value = end;
+        renderTable();
+        updateStats();
+        renderPivotTable();
+    }
+
+    document.getElementById('todayBtn').addEventListener('click', () => {
+        const today = getTodayDate();
+        setDateRange(today, today);
+    });
+    document.getElementById('weekBtn').addEventListener('click', () => {
+        const today = new Date();
+        const day = today.getDay();
+        const diff = today.getDate() - day + (day === 0 ? -6 : 1);
+        const start = new Date(today);
+        start.setDate(diff);
+        setDateRange(start.toISOString().slice(0,10), getTodayDate());
+    });
+    document.getElementById('monthBtn').addEventListener('click', () => {
+        const today = new Date();
+        const start = new Date(today.getFullYear(), today.getMonth(), 1);
+        setDateRange(start.toISOString().slice(0,10), getTodayDate());
+    });
+    document.getElementById('clearDateBtn').addEventListener('click', () => {
+        filterDateStart.value = '';
+        filterDateEnd.value = '';
+        renderTable();
+        updateStats();
+        renderPivotTable();
+    });
+
+    // ==================== INITIALISATION ====================
+    async function init() {
+        await loadAdvisorsFromFirestore();
+        dateInput.value = getTodayDate();
+        if (advisors.length) advisorSelect.value = advisors[0];
+        subscribeFeedbacks();
+
+        // Événements filtres
+        filterAdvisorSelect.addEventListener('change', () => { renderTable(); updateStats(); renderPivotTable(); });
+        filterSourceSelect.addEventListener('change', () => { renderTable(); updateStats(); renderPivotTable(); });
+        filterDateStart.addEventListener('change', () => { renderTable(); updateStats(); renderPivotTable(); });
+        filterDateEnd.addEventListener('change', () => { renderTable(); updateStats(); renderPivotTable(); });
+
+        // Événements avis
+        submitBtn.addEventListener('click', handleSaveFeedback);
+        resetBtn.addEventListener('click', resetFormFull);
+        cancelEditBtn.addEventListener('click', resetFormFull);
+        exportBtn.addEventListener('click', exportToCSV);
+        clearAllBtn.addEventListener('click', clearAllFeedbacks);
+        exportPivotBtn.addEventListener('click', exportPivotCSV);
+
+        // Événements conseillers
+        addAdvisorBtn.addEventListener('click', handleSaveAdvisor);
+        cancelAdvisorEditBtn.addEventListener('click', cancelEditAdvisor);
+        advisorNameInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                handleSaveAdvisor();
+            }
+        });
+    }
+
+    init();
+</script>
+</body>
+</html>
